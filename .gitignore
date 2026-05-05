@@ -1,0 +1,71 @@
+# ============================================================================
+# C:/project/pdfepub — .gitignore
+# ============================================================================
+
+# --- User-requested exclusions (non-negotiable) ----------------------------
+# Claude Code + JetBrains IDE configs and AI-instruction files live outside
+# the committed source of truth.
+.claude/
+.idea/
+CLAUDE.md
+AGENTS.md
+
+# --- Crypto & signing keys ------------------------------------------------
+*.pfx
+*.pem
+*.key
+*.p12
+*.cer
+
+# --- Docker scratch / backup files ----------------------------------------
+*.bak
+*.tmp
+*.swp
+*~
+
+# --- Secrets & env --------------------------------------------------------
+.env
+.env.local
+.env.*.local
+
+# --- Python venvs ---------------------------------------------------------
+.venv-babeldoc/
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+
+# --- PyInstaller artifacts ------------------------------------------------
+packages/backend/build/
+packages/backend/dist/
+
+# --- Node / Vite ----------------------------------------------------------
+apps/desktop/node_modules/
+apps/desktop/dist/
+apps/desktop/dist-ssr/
+
+# --- Rust / Tauri ---------------------------------------------------------
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/gen/
+
+# --- Root-level test PDFs (copyrighted content) ---------------------------
+/*.pdf
+out-*/
+
+# --- BabelDOC cache & outputs ---------------------------------------------
+out/
+.cache/
+babeldoc-cache/
+*.translated.pdf
+*.bilingual.pdf
+*.dual.pdf
+*.mono.pdf
+
+# --- Test PDF samples (may be copyrighted) --------------------------------
+samples/
+
+# --- OS / editor metadata -------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+*.orig

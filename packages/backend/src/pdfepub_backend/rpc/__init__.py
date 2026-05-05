@@ -1,0 +1,3 @@
+from pdfepub_backend.rpc.server import serve_stdio
+
+__all__ = ["serve_stdio"]

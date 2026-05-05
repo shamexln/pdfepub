@@ -1,0 +1,96 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "pdfepub RPC methods",
+  "description": "JSON-RPC 2.0 contract between Tauri UI and Python sidecar (stdio + LSP Content-Length framing).",
+  "protocolVersion": "1",
+  "framing": "Content-Length: N\\r\\n\\r\\n<json>",
+  "methods": {
+    "ping": {
+      "request": {"type": "object", "properties": {}},
+      "response": {"type": "object", "properties": {"pong": {"type": "boolean"}, "version": {"type": "string"}}, "required": ["pong", "version"]}
+    },
+    "list_providers": {
+      "request": {"type": "object", "properties": {}},
+      "response": {"type": "object", "properties": {"providers": {"type": "array", "items": {"type": "string"}}}, "required": ["providers"]}
+    },
+    "translate": {
+      "request": {
+        "type": "object",
+        "required": ["input_path", "output_dir", "provider", "model"],
+        "properties": {
+          "job_id":        {"type": "string", "description": "Client-provided unique id"},
+          "input_path":    {"type": "string"},
+          "output_dir":    {"type": "string"},
+          "provider":      {"type": "string", "enum": ["openai", "anthropic"]},
+          "model":         {"type": "string"},
+          "base_url":      {"type": ["string", "null"]},
+          "api_key":       {"type": ["string", "null"], "description": "Raw API key. If null, api_key_env is used."},
+          "api_key_env":   {"type": ["string", "null"], "description": "Env var holding the API key."},
+          "lang_in":       {"type": "string", "default": "en"},
+          "lang_out":      {"type": "string", "default": "zh"},
+          "pages":         {"type": ["string", "null"], "description": "e.g. '1-3,5'. null = all"},
+          "qps":           {"type": "integer", "default": 2, "minimum": 1},
+          "reasoning_effort": {"type": ["string", "null"], "enum": [null, "low", "medium", "high"], "default": "medium"},
+          "thinking":      {"type": "boolean", "default": false},
+          "glossary_files": {"type": "array", "items": {"type": "string"}, "default": []},
+          "keep_watermark": {"type": "boolean", "default": false},
+          "ignore_cache":  {"type": "boolean", "default": false}
+        }
+      },
+      "response": {
+        "type": "object",
+        "required": ["job_id", "seconds"],
+        "properties": {
+          "job_id": {"type": "string"},
+          "mono_pdf": {"type": ["string", "null"]},
+          "dual_pdf": {"type": ["string", "null"]},
+          "total_tokens": {"type": "integer"},
+          "prompt_tokens": {"type": "integer"},
+          "completion_tokens": {"type": "integer"},
+          "cache_hit_prompt_tokens": {"type": "integer"},
+          "seconds": {"type": "number"}
+        }
+      }
+    },
+    "cancel": {
+      "request": {"type": "object", "required": ["job_id"], "properties": {"job_id": {"type": "string"}}},
+      "response": {"type": "object", "properties": {"cancelled": {"type": "boolean"}}}
+    }
+  },
+  "notifications": {
+    "progress": {
+      "params": {
+        "type": "object",
+        "required": ["job_id", "stage", "overall_progress"],
+        "properties": {
+          "job_id": {"type": "string"},
+          "type": {"type": "string", "enum": ["progress_start", "progress_update", "progress_end"]},
+          "stage": {"type": "string"},
+          "stage_progress": {"type": "number"},
+          "stage_current": {"type": "integer"},
+          "stage_total": {"type": "integer"},
+          "overall_progress": {"type": "number", "minimum": 0, "maximum": 100}
+        }
+      }
+    },
+    "log": {
+      "params": {
+        "type": "object",
+        "required": ["level", "message"],
+        "properties": {
+          "level": {"type": "string", "enum": ["debug", "info", "warning", "error"]},
+          "message": {"type": "string"},
+          "job_id": {"type": ["string", "null"]}
+        }
+      }
+    }
+  },
+  "errors": {
+    "-32700": "Parse error",
+    "-32600": "Invalid Request",
+    "-32601": "Method not found",
+    "-32602": "Invalid params",
+    "-32603": "Internal error",
+    "-32000": "Server error (unknown provider, missing env var, etc.)"
+  }
+}
